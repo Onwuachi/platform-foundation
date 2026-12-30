@@ -38,10 +38,6 @@ module "ops" {
   ec2_name             = "ops-01"
   instance_type        = "t3.micro"
 
-
-  #admin_ui_ip  = module.admin_ui.admin_ui_public_ip
-  #wordpress_ip = module.wordpress.wordpress_public_ip
-  #node_app_ip  = module.app.app_public_ip
   admin_ui_ip  = var.enable_admin_ui ? module.admin_ui[0].admin_ui_public_ip : null
   wordpress_ip = var.enable_wordpress ? module.wordpress[0].wordpress_public_ip : null
   node_app_ip  = var.enable_node_api ? module.app[0].app_public_ip : null
@@ -53,14 +49,7 @@ module "ops" {
   aws_region     = var.aws_region
   aws_account_id = var.aws_account_id
   image_tag      = var.image_tag
-
-  depends_on = [
-    #aws_ssm_parameter.node_api_url,
-    aws_ssm_parameter.admin_ui_url,
-    aws_ssm_parameter.hugo_url
-  ]
 }
-
 
 
 data "aws_route53_zone" "onwuachi" {
