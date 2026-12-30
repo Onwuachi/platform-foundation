@@ -1,11 +1,9 @@
 name: platform-up
 
+# Manual only. The daily schedule lives in EventBridge Scheduler
+# (infra/ops/scheduler.tf).
 on:
   workflow_dispatch:
-
-  schedule:
-    # 9:15 AM Central Time (CDT = UTC-5)
-    - cron: '15 14 * * *'
 
 permissions:
   id-token: write
@@ -25,31 +23,6 @@ jobs:
           aws-region: us-east-1
           role-to-assume: arn:aws:iam::046685909731:role/github-oidc-role
 
-      #################################################
-      # LOG SCHEDULE + TIME CONTEXT
-      #################################################
-      - name: Log workflow timing
-        run: |
-          echo "======================================="
-          echo " PLATFORM UP WORKFLOW"
-          echo "======================================="
-
-          echo "GitHub Event:"
-          echo "${{ github.event_name }}"
-
-          echo ""
-          echo "UTC Time:"
-          date -u
-
-          echo ""
-          echo "Central Time:"
-          TZ=America/Chicago date
-
-          echo ""
-          echo "Expected Schedule:"
-          echo "9:15 AM Central"
-          echo "14:15 UTC"
-
       - name: Platform UP
         run: |
           chmod +x ./tools/platform
@@ -58,10 +31,7 @@ jobs:
       - name: Verify platform
         run: |
           echo "=== VERIFYING PLATFORM ==="
-
           aws ec2 describe-instances \
             --filters "Name=tag:Role,Values=ops" \
             --query "Reservations[*].Instances[*].[State.Name,PublicIpAddress]" \
             --output table
-
-            
