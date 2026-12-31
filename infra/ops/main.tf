@@ -14,7 +14,7 @@ locals {
 # Read AMI from SSM
 ##############################
 data "aws_ssm_parameter" "ops_ami" {
-  name = "/devopslab/ami/ops/latest"
+  name = "/devopslab/ami/ops/promoted"
 }
 
 ##############################
