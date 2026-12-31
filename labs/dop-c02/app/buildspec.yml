@@ -1,0 +1,18 @@
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO_URI%/*}"
+      - export IMAGE="${REPO_URI}:build-${CODEBUILD_BUILD_NUMBER}"
+  build:
+    commands:
+      - docker build -t "$IMAGE" .
+  post_build:
+    commands:
+      # post_build runs even when build fails, so guard the push
+      - test "$CODEBUILD_BUILD_SUCCEEDING" -eq 1
+      - docker push "$IMAGE"
+      - printf '{"ImageUri":"%s"}' "$IMAGE" > image.json
+artifacts:
+  files:
+    - image.json
