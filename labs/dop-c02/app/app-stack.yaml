@@ -1,0 +1,11 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: dop-lab 2b - stack deployed by the pipeline
+Parameters:
+  ImageUri: { Type: String }
+Resources:
+  ImageParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /dop-lab/app/image
+      Type: String
+      Value: !Ref ImageUri
